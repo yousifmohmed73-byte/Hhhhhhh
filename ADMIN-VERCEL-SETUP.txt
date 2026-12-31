@@ -1,0 +1,34 @@
+MABROOK — إعداد دخول لوحة الإدارة عبر Vercel
+============================================
+
+أصبحت لوحة الإدارة لا تعتمد على تسجيل دخول أدمن في Firebase Authentication.
+تسجيل الدخول يتم عبر Vercel API مع جلسة HttpOnly موقعة، وعمليات الإدارة تستخدم Firebase Admin SDK على السيرفر.
+
+أضف المتغيرات التالية من Vercel:
+Project > Settings > Environment Variables
+
+1) ADMIN_USERNAME
+   القيمة: Athar123
+
+2) ADMIN_PASSWORD
+   القيمة: اختر كلمة مرور جديدة قوية. لا تستخدم كلمة مرور سبق نشرها أو مشاركتها في محادثة.
+
+3) ADMIN_SESSION_SECRET
+   القيمة: نص عشوائي طويل وفريد (32 حرفًا على الأقل). لا تعِد استخدام كلمة مرور الأدمن.
+
+4) FIREBASE_SERVICE_ACCOUNT_JSON
+   القيمة: محتوى ملف JSON كامل لحساب خدمة Firebase Admin SDK.
+   الحصول عليه: Firebase Console > Project settings > Service accounts > Generate new private key.
+   انسخ محتوى JSON كاملًا في قيمة المتغير. لا ترفع الملف إلى GitHub ولا ترسله في المحادثات.
+
+بعد إضافة المتغيرات:
+- أعد Deploy من Vercel حتى تقرأ Function المتغيرات.
+- افتح /admin.html وسجّل الدخول بالاسم وكلمة المرور اللذين وضعتهما في المتغيرات.
+- تأكد من ظهور الطلبات والمنتجات والإعدادات، ثم جرّب تعديلًا بسيطًا على بيئة اختبار أولًا.
+- انشر firestore.rules المرفقة. قواعد العميل لا تمنح صلاحيات الإدارة؛ عمليات الإدارة تتم على السيرفر فقط.
+
+ملاحظات أمنية:
+- لا تضع FIREBASE_SERVICE_ACCOUNT_JSON أو ADMIN_PASSWORD في config.js أو common.js أو أي ملف frontend.
+- لا تضع أسرارًا في GitHub.
+- إذا تم كشف كلمة مرور سابقة، غيّرها قبل وضع القيمة الجديدة في Vercel.
+- Firebase Admin SDK يتجاوز Firestore Security Rules؛ لذلك يجب إبقاء API محميًا بجلسة الإدارة وعدم إضافة عمليات إدارية عامة.
