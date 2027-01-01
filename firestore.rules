@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() {
+      // Admin dashboard operations are handled by the protected Vercel API using Firebase Admin SDK.
+      return false;
+    }
+    match /config/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    match /products/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    match /orders/{id} {
+      allow create: if request.resource.data.keys().hasAll(['id','name','phone','address','items','sum','pay','status','ts'])
+        && request.resource.data.status == 'جديد'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.sum is number
+        && request.resource.data.sum >= 0
+        && (!('uid' in request.resource.data) || request.resource.data.uid == null
+          || (signedIn() && request.resource.data.uid == request.auth.uid));
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if admin();
+    }
+    match /users/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','phone']);
+      allow delete: if admin();
+    }
+    match /visits/{id} {
+      allow create, update: if request.resource.data.keys().hasOnly(['t'])
+        && request.resource.data.t is number;
+      allow read, delete: if admin();
+    }
+    match /tickets/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'جديد';
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if admin();
+    }
+    match /income/{id} { allow read, write: if admin(); }
+  }
+}
