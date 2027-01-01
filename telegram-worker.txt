@@ -1,6 +1,0 @@
-export default{async fetch(r,env){
- const h={'Access-Control-Allow-Origin':env.SITE};
- if(r.method!='POST'||r.headers.get('Origin')!=env.SITE)return new Response('no',{status:403,headers:h});
- const res=await fetch(`https://api.telegram.org/bot${env.TOKEN}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:env.CHAT,text:(await r.text()).slice(0,3000)})});
- return new Response('ok',{status:res.status,headers:h});
-}}
